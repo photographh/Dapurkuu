@@ -16,10 +16,16 @@ exports.update = h(async (req, res) => {
   res.json({ message: 'Profil diperbarui.' });
 });
 
+
 exports.photo = h(async (req, res) => {
-  if (!req.file) throw httpError(400, 'Foto wajib diunggah.');
-  await db.query('UPDATE users SET foto = ? WHERE id = ?', [req.file.filename, req.user.id]);
-  res.json({ foto: req.file.filename });
+  if (!req.file) {
+    throw httpError(400, 'Foto wajib diunggah.');
+  }
+
+  throw httpError(
+    501,
+    'Upload foto belum tersedia. Cloud storage belum dikonfigurasi.'
+  );
 });
 
 exports.password = h(async (req, res) => {
