@@ -23,6 +23,12 @@ async function uploadImage(file, folder = 'products') {
   }
 
   return new Promise((resolve, reject) => {
+    console.log('[CLOUDINARY RUNTIME]', {
+      cloudinary: !!cloudinary,
+      uploader: !!cloudinary?.uploader,
+      uploadStream: typeof cloudinary?.uploader?.upload_stream,
+    });
+
     const uploadStream = cloudinary.uploader.upload_stream(
       {
         folder,
