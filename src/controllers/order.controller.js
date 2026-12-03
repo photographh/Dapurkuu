@@ -3,7 +3,7 @@ const db = require('../config/db');
 const h = require('../utils/asyncHandler');
 const { httpError } = require('../utils/httpError');
 const { unitPrice } = require('../utils/price');
-const { uploadImage } = require('../cconfig/cloudinary');
+const { uploadImage } = require('../config/cloudinary');
 
 // Alur perubahan status pesanan.
 const NEXT = {
