@@ -2,6 +2,7 @@ const bcrypt = require('bcryptjs');
 const db = require('../config/db');
 const h = require('../utils/asyncHandler');
 const { httpError } = require('../utils/httpError');
+const { uploadImage } = require('../utils/cloudinary');
 
 // id selalu diambil dari token, bukan dari URL.
 exports.get = h(async (req, res) => {
@@ -16,16 +17,15 @@ exports.update = h(async (req, res) => {
   res.json({ message: 'Profil diperbarui.' });
 });
 
-
 exports.photo = h(async (req, res) => {
   if (!req.file) {
     throw httpError(400, 'Foto wajib diunggah.');
   }
 
-  throw httpError(
-    501,
-    'Upload foto belum tersedia. Cloud storage belum dikonfigurasi.'
-  );
+  const url = await uploadImage(req.file, 'profiles');
+  await db.query('UPDATE users SET foto = ? WHERE id = ?', [url, req.user.id]);
+
+  res.json({ message: 'Foto profil diperbarui.', foto: url });
 });
 
 exports.password = h(async (req, res) => {

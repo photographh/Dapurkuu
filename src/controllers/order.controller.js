@@ -2,6 +2,7 @@ const db = require('../config/db');
 const h = require('../utils/asyncHandler');
 const { httpError } = require('../utils/httpError');
 const { unitPrice } = require('../utils/price');
+const { uploadImage } = require('../utils/cloudinary');
 
 // Alur status yang diizinkan. "menunggu_pembayaran" dari menunggu_konfirmasi = bukti ditolak.
 const NEXT = {
@@ -64,8 +65,11 @@ exports.payment = h(async (req, res) => {
   const [[o]] = await db.query('SELECT id, status FROM orders WHERE id = ? AND user_id = ?', [req.params.id, req.user.id]);
   if (!o) throw httpError(404, 'Pesanan tidak ditemukan.');
   if (o.status !== 'menunggu_pembayaran') throw httpError(400, 'Pesanan ini tidak sedang menunggu pembayaran.');
+
+  // Upload setelah semua validasi lolos, biar tidak ada file yatim.
+  const bukti = await uploadImage(req.file, 'payments');
   await db.query("UPDATE orders SET bukti_transfer = ?, status = 'menunggu_konfirmasi' WHERE id = ?", [
-    req.file.filename,
+    bukti,
     o.id,
   ]);
   res.json({ message: 'Bukti transfer terkirim.' });

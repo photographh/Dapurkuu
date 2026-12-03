@@ -2,6 +2,7 @@ const db = require('../config/db');
 const h = require('../utils/asyncHandler');
 const { httpError } = require('../utils/httpError');
 const { saveTiers } = require('../utils/price');
+const { uploadImage } = require('../utils/cloudinary');
 
 exports.create = h(async (req, res) => {
   const {
@@ -29,15 +30,15 @@ exports.create = h(async (req, res) => {
     throw httpError(400, 'Stok Pcs harus berupa bilangan bulat.');
   }
 
+  // Upload foto setelah validasi lolos, sebelum masuk transaksi DB.
+  const foto = req.file ? await uploadImage(req.file, 'products') : null;
+
   const id = await db.tx(async (c) => {
     const [r] = await c.query(
       `INSERT INTO products
       (nama, kategori, deskripsi, harga_dasar, stok_kg, satuan, foto)
       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [
-        nama, kategori, deskripsi, harga,
-        stok, satuan, req.file ? req.file.filename : null,
-      ]
+      [nama, kategori, deskripsi, harga, stok, satuan, foto]
     );
 
     if (satuan === 'kg') {
@@ -76,6 +77,9 @@ exports.update = h(async (req, res) => {
     throw httpError(400, 'Stok Pcs harus berupa bilangan bulat.');
   }
 
+  // Kalau tidak ada foto baru, foto lama dipertahankan lewat COALESCE.
+  const foto = req.file ? await uploadImage(req.file, 'products') : null;
+
   await db.tx(async (c) => {
     const [r] = await c.query(
       `UPDATE products
@@ -85,7 +89,7 @@ exports.update = h(async (req, res) => {
       WHERE id = ?`,
       [
         nama, kategori, deskripsi, harga, stok,
-        satuan, req.file ? req.file.filename : null,
+        satuan, foto,
         req.params.id,
       ]
     );
@@ -103,9 +107,11 @@ exports.update = h(async (req, res) => {
     }
   });
 
-  res.json({ message: 'Produk diperbarui.' });
+  res.json({
+    message: 'Produk diperbarui.',
+    debug: { file: !!req.file, size: req.file ? req.file.size : null, foto, ct: req.headers['content-type'] },
+  });
 });
-
 
 exports.list = h(async (req, res) => {
   const [rows] = await db.query(
