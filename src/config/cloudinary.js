@@ -1,5 +1,5 @@
 
-const cloudinary = require('cloudinary').v2;
+const { v2: cloudinary } = require('cloudinary');
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -8,13 +8,13 @@ cloudinary.config({
   secure: true,
 });
 
-function uploadImage(file, folder = 'products') {
-  return new Promise((resolve, reject) => {
-    if (!file || !file.buffer) {
-      return reject(new Error('File gambar tidak ditemukan.'));
-    }
+async function uploadImage(file, folder = 'products') {
+  if (!file || !file.buffer) {
+    throw new Error('File gambar tidak ditemukan.');
+  }
 
-    const stream = cloudinary.uploader.upload_stream(
+  return new Promise((resolve, reject) => {
+    const uploadStream = cloudinary.uploader.upload_stream(
       {
         folder,
         resource_type: 'image',
@@ -25,8 +25,11 @@ function uploadImage(file, folder = 'products') {
       }
     );
 
-    stream.end(file.buffer);
+    uploadStream.end(file.buffer);
   });
 }
 
-module.exports = { cloudinary, uploadImage };
+module.exports = {
+  cloudinary,
+  uploadImage,
+};
