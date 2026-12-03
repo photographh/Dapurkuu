@@ -2,7 +2,7 @@ const db = require('../config/db');
 const h = require('../utils/asyncHandler');
 const { httpError } = require('../utils/httpError');
 const { saveTiers } = require('../utils/price');
-const { uploadImage } = require('../utils/cloudinary');
+const { uploadImage } = require('../config/cloudinary');
 
 exports.create = h(async (req, res) => {
   const {

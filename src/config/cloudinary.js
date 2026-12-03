@@ -1,5 +1,14 @@
 
-const { v2: cloudinary } = require('cloudinary');
+const cloudinaryPackage = require('cloudinary');
+const cloudinary = cloudinaryPackage.v2;
+
+console.log('[CLOUDINARY CHECK]', {
+  version: require('cloudinary/package.json').version,
+  hasV2: !!cloudinary,
+  hasUploader: !!cloudinary?.uploader,
+  uploadStream: typeof cloudinary?.uploader?.upload_stream,
+  modulePath: require.resolve('cloudinary'),
+});
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
